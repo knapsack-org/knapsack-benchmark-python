@@ -97,6 +97,36 @@ def test_exact_solvers_p01(solver):
     assert info["value"] == 309 and items == [1, 2, 3, 4, 6]
 
 
+def _dp_full_table(v, w, C):
+    """The former dp (full table of values, item taken where the value changes), as the reference."""
+    M = np.zeros((len(v) + 1, C + 1))
+    for i in range(len(v)):
+        M[i + 1] = M[i]
+        if w[i] <= C:
+            j = np.arange(w[i], C + 1)
+            M[i + 1, j] = np.maximum(M[i, j], M[i, j - w[i]] + v[i])
+    items, j = [], C
+    for i in range(len(v), 0, -1):
+        if M[i, j] != M[i - 1, j]:
+            items.append(i)
+            j -= w[i - 1]
+    return sorted(items), M[-1, C]
+
+
+def test_dp_take_table_matches_full_table():
+    """Bit take table (ADR 0032): same optimum and items as the full table, ties and all."""
+    rng = np.random.default_rng(32)
+    for _ in range(50):
+        n = int(rng.integers(1, 40))
+        w = rng.integers(1, 60, n)
+        v = rng.integers(1, 8, n)                 # few distinct values: many ties
+        cap = int(rng.integers(0, w.sum() + 5))
+        items, info = kp_algo_dp_main(v, w, cap)
+        assert (items, info["value"]) == _dp_full_table(v, w, cap)
+    _, info = kp_algo_dp_main(np.ones(3000), np.full(3000, 153), 306000)
+    assert info["working_memory_bytes"] < 130e6    # one bit per cell: about 115 MB at the cargo maximum
+
+
 def test_ilp_time_limit():
     # Instance 69 of seed 2026 with 10..100 items and capacity ratio 0.7 (strongly correlated, n = 72):
     # GLPK took ~20 min on it; a limit far below the solve time stops the solver, not proven optimal.
