@@ -60,9 +60,12 @@ def test_correlation_request_override():
 
 
 def test_qubo_b_and_qc_equal_qubo():
-    assert kp_algo_qubo_b_config() == kp_algo_qubo_config()
+    qa = {k: x for k, x in kp_algo_qubo_config().items() if k != "penalty"}
+    qa["tabu"] = {k: x for k, x in qa["tabu"].items() if k != "mode"}
+    assert kp_algo_qubo_b_config() == qa
     qc_cfg = kp_algo_qc_config()
-    assert {k: x for k, x in qc_cfg.items() if k != "qaoa"} == kp_algo_qubo_config()
+    assert {k: x for k, x in qc_cfg.items() if k != "qaoa"} == qa
+    assert kp_algo_qubo_config()["penalty"] == "auto" and kp_algo_qubo_config()["tabu"]["mode"] == "slack-optimal"
     cases = [(V, W, C)] + [(i.values, i.weights, i.capacity) for i in generate_instances(12, 2026, 10, 48, 100, 0.5)]
     for k, (v, w, c) in enumerate(cases):
         a, ia = kp_algo_qubo_main(v, w, c, kp_algo_qubo_config(), 2026 + k)

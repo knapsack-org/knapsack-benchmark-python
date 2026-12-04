@@ -1,17 +1,3 @@
-"""QAOA on the QUBO f(x) = x'Qx + c'x + d, simulated on a state vector (port of modules/kb_qc_qaoa.m).
-
-- E(z) = f(z) for every basis state z of the N = len(c) qubits (bit j of z = x[j]);
-- start |+>^N; each layer l applies the cost phase exp(-1j*gamma[l]*Es) with the energies
-  scaled to Es = (E - min E) / (max E - min E) in [0, 1], then the mixer exp(-1j*beta[l]*X)
-  on every qubit;
-- angles: deterministic search of the expected Es (no scipy optimiser, so Python = MATLAB):
-  layer by layer a grid x grid search of (gamma, beta) on (0, 2pi) x (0, pi) with the earlier
-  layers fixed, then ``refine`` rounds of +-h coordinate moves on every angle (h halved after
-  each round); a move or grid point is taken only if it improves by more than 1e-12;
-- ``shots`` states sampled with the project LCG from the final state; x is the sampled state of
-  lowest E (first sampled on ties), energy = f(x).
-2**N complex amplitudes: N > max_qubits raises QaoaTooLarge.
-"""
 from __future__ import annotations
 
 import math
@@ -23,24 +9,20 @@ from ....helpers.rng import lcg, seed_state
 
 
 class QaoaTooLarge(ValueError):
-    """More qubits than opts["max_qubits"] (MATLAB identifier kb_qc_qaoa:tooLarge)."""
+    pass
 
 
 @dataclass
 class QaoaStats:
-    iterations: int                 # objective evaluations
-    move_evaluations: int           # same (operations of the benchmark)
-    array_bytes: int                # bits, energies, state vector, cumulative probabilities
+    iterations: int
+    move_evaluations: int
+    array_bytes: int
     gamma: list = field(default_factory=list)
     beta: list = field(default_factory=list)
-    expected_energy: float = 0.0    # scaled, of the chosen angles
+    expected_energy: float = 0.0
 
 
 def qaoa(Q, c, d, opts: dict):
-    """qaoa(Q, c, d, opts) -> (x, energy, stats), same outputs as qubo.qubo_tabu.
-
-    opts: layers, shots, grid, refine, max_qubits, seed.
-    """
     Q = np.asarray(Q, float)
     c = np.asarray(c, float).ravel()
     N = c.size
@@ -48,10 +30,10 @@ def qaoa(Q, c, d, opts: dict):
         raise QaoaTooLarge(f"QAOA: {N} qubits > max_qubits = {opts['max_qubits']} (2**N amplitudes).")
     S = 2 ** N
     idx = np.arange(S)
-    B = np.empty((S, N), bool)                     # B[z, j] = bit j of z
+    B = np.empty((S, N), bool)
     for j in range(N):
         B[:, j] = (idx >> j) & 1 == 1
-    E = d + np.zeros(S)                            # integer energies: exact in doubles
+    E = d + np.zeros(S)
     for j in range(N):
         bj = B[:, j].astype(float)
         E = E + (c[j] + Q[j, j]) * bj
@@ -70,7 +52,7 @@ def qaoa(Q, c, d, opts: dict):
             q = q * np.exp(-1j * g[t] * Es)
             cb = math.cos(b[t])
             sb = -1j * math.sin(b[t])
-            for j in range(N):                     # exp(-1j*beta*X) on qubit j: pairs (bit 0, bit 1)
+            for j in range(N):
                 R = q.reshape(-1, 2, 2 ** j)
                 a0 = R[:, 0, :].copy()
                 a1 = R[:, 1, :].copy()
@@ -88,7 +70,7 @@ def qaoa(Q, c, d, opts: dict):
     gamma = [0.0] * layers
     beta = [0.0] * layers
     best_f = math.inf
-    for l in range(layers):                        # layer by layer, earlier layers fixed
+    for l in range(layers):
         best_f = math.inf
         g_best = b_best = 0.0
         for gi in range(1, G + 1):
@@ -100,7 +82,7 @@ def qaoa(Q, c, d, opts: dict):
                 if f < best_f - 1e-12:
                     best_f, g_best, b_best = f, gamma[l], beta[l]
         gamma[l], beta[l] = g_best, b_best
-    h = [2 * math.pi / G, math.pi / G]             # step for gamma, beta
+    h = [2 * math.pi / G, math.pi / G]
     for _ in range(opts["refine"]):
         for l in range(layers):
             for kind in (0, 1):

@@ -13,7 +13,7 @@ from .kp_algo_qubo_b_main import kp_algo_qubo_b_main
 
 
 def _label(acfg) -> str:
-    return f"{kp_algo_qubo_b_loader()['label']} ({acfg['tabu']['mode']})"
+    return kp_algo_qubo_b_loader()["label"]
 
 
 def run(v, w, C, acfg, seed):
