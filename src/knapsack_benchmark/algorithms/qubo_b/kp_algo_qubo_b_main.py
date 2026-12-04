@@ -11,7 +11,7 @@ def kp_algo_qubo_b_main(v, w, C, acfg, seed, mark=None):
     Q, c, d, slack_bits = q.knapsack2qubo(v, w, C, penalty)
     mark("build")
 
-    x, energy, stats = q.qubo_tabu_slack(v, w, C, penalty, Q, c, d, opts)
+    x, energy, stats = q.solve(v, w, C, penalty, Q, c, d, opts)
     mark("solve")
 
     sol = q.decode(x, v, w, C)

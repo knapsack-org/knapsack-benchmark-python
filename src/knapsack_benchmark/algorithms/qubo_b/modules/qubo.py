@@ -55,7 +55,7 @@ def stats(iterations, restarts, tenure, n, working_memory_bytes) -> TabuStats:
     return TabuStats(iterations, restarts, tenure, iterations * n, working_memory_bytes)
 
 
-def qubo_tabu_slack(v, w, C, penalty, Q, c, d, opts: dict):
+def solve(v, w, C, penalty, Q, c, d, opts: dict):
     v = np.asarray(v, float)
     w = np.asarray(w, float)
     n = v.size
