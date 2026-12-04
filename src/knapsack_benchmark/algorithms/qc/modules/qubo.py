@@ -51,8 +51,14 @@ class TabuStats:
     array_bytes: int = 0
 
 
-def stats(iterations, restarts, tenure, n, working_memory_bytes) -> TabuStats:
-    return TabuStats(iterations, restarts, tenure, iterations * n, working_memory_bytes)
+def stats(best, iterations, opts, v, w, C, Q, c, d, working_memory_bytes):
+    n = len(v)
+    Wb = float(np.asarray(w, float) @ best)
+    x = np.concatenate([best, encode_slack(max(0.0, C - Wb) * (Wb <= C), int(C))])
+    total_iter = int(sum(iterations))
+    tenure = opts["tenure_min"] + mround(n / 10)
+    return x, energy(Q, c, d, x), TabuStats(total_iter, len(iterations), tenure, total_iter * n,
+                                            working_memory_bytes)
 
 
 def solve(v, w, C, penalty, Q, c, d, opts: dict):
@@ -67,7 +73,7 @@ def solve(v, w, C, penalty, Q, c, d, opts: dict):
     # ## qubo2sack custom implementation - Start ##
     best = np.zeros(n)
     best_e = 0.0
-    total_iter = 0
+    iters = []
     for _ in range(opts["restarts"]):
         u, state = lcg(state, n)
         x = (u < 0.5).astype(float)
@@ -101,15 +107,12 @@ def solve(v, w, C, penalty, Q, c, d, opts: dict):
                 stall += 1
                 if stall > stall_limit:
                     break
-        total_iter += it
-    restarts = opts["restarts"]
-    # ## qubo2sack custom implementation - End##
-
-    Wb = float(w @ best)
-    x_full = np.concatenate([best, encode_slack(max(0.0, C - Wb) * (Wb <= C), int(C))])
+        iters.append(it)
     vectors = 10 * n * 8
-    array_bytes = int(Q.nbytes + c.nbytes + v.nbytes + w.nbytes + x_full.nbytes + vectors)
-    return x_full, energy(Q, c, d, x_full), stats(total_iter, restarts, tenure, n, array_bytes)
+    x_bytes = c.nbytes
+    array_bytes = int(Q.nbytes + c.nbytes + v.nbytes + w.nbytes + x_bytes + vectors)
+    return stats(best, iters, opts, v, w, C, Q, c, d, array_bytes)
+    # ## qubo2sack custom implementation - End##
 
 
 def decode(x, v, w, C) -> dict:
