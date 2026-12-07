@@ -15,7 +15,7 @@
     "properties": {
       "id": {
         "enum": [
-          "qubo"
+          "qubo_matlab"
         ]
       },
       "label": {
@@ -42,34 +42,20 @@
     "type": "object",
     "additionalProperties": false,
     "required": [
-      "penalty",
       "tabu",
       "repeats"
     ],
     "properties": {
-      "penalty": {
-        "type": [
-          "string",
-          "number"
-        ]
-      },
       "tabu": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "mode",
           "restarts",
           "max_iter_factor",
           "stall_factor",
           "tenure_min"
         ],
         "properties": {
-          "mode": {
-            "enum": [
-              "slack-optimal",
-              "all-bits"
-            ]
-          },
           "restarts": {
             "type": "integer",
             "minimum": 1

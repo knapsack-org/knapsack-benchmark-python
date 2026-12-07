@@ -8,8 +8,8 @@ import pytest
 from knapsack_benchmark.algorithms.bnb.kp_algo_bnb_main import kp_algo_bnb_main
 from knapsack_benchmark.algorithms.dp.kp_algo_dp_main import kp_algo_dp_main
 from knapsack_benchmark.algorithms.ilp.kp_algo_ilp_main import kp_algo_ilp_main
-from knapsack_benchmark.algorithms.qubo.kp_algo_qubo_config import kp_algo_qubo_config
-from knapsack_benchmark.algorithms.qubo.modules import qubo as q
+from knapsack_benchmark.algorithms.qubo_octave.kp_algo_qubo_octave_config import kp_algo_qubo_octave_config
+from knapsack_benchmark.algorithms.qubo_octave.modules import qubo as q
 from knapsack_benchmark.cli import main
 from knapsack_benchmark.config import benchmark_config, merge_settings
 from knapsack_benchmark.helpers.discover import DiscoveryError, discover_algorithms, output_schema
@@ -44,7 +44,7 @@ def test_describe_lists_every_algorithm_with_schemas(capsys):
     assert main(["--describe"]) == 0
     d = json.loads(capsys.readouterr().out)
     ids = [e["id"] for e in d["algorithms"]]
-    assert d["project"] == "knapsack-benchmark-python" and len(ids) == 11 and ids == sorted(ids)
+    assert d["project"] == "knapsack-benchmark-python" and len(ids) == 13 and ids == sorted(ids)
     assert set(d["algorithm_schemas"]) == set(ids)
     for s in d["algorithm_schemas"].values():
         assert s["$schema"] == "https://json-schema.org/draft/2020-12/schema"
@@ -152,7 +152,7 @@ def test_mathworks_knapsack2qubo_example():
 
 
 def _opts(seed=1):
-    return dict(kp_algo_qubo_config()["tabu"], seed=seed)
+    return dict(kp_algo_qubo_octave_config()["tabu"], seed=seed)
 
 
 def test_qubo_tabu_p01():

@@ -15,7 +15,7 @@
     "properties": {
       "id": {
         "enum": [
-          "qc"
+          "qubo_octave"
         ]
       },
       "label": {
@@ -42,21 +42,34 @@
     "type": "object",
     "additionalProperties": false,
     "required": [
+      "penalty",
       "tabu",
-      "qaoa",
       "repeats"
     ],
     "properties": {
+      "penalty": {
+        "type": [
+          "string",
+          "number"
+        ]
+      },
       "tabu": {
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "mode",
           "restarts",
           "max_iter_factor",
           "stall_factor",
           "tenure_min"
         ],
         "properties": {
+          "mode": {
+            "enum": [
+              "slack-optimal",
+              "all-bits"
+            ]
+          },
           "restarts": {
             "type": "integer",
             "minimum": 1
@@ -72,40 +85,6 @@
           "tenure_min": {
             "type": "integer",
             "minimum": 0
-          }
-        }
-      },
-      "qaoa": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "layers",
-          "shots",
-          "grid",
-          "refine",
-          "max_qubits"
-        ],
-        "properties": {
-          "layers": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "shots": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "grid": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "refine": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "max_qubits": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 26
           }
         }
       },

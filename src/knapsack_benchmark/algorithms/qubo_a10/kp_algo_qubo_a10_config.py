@@ -1,7 +1,7 @@
-"""Settings of 'qc' (block cfg["qc"]; port of kp_algo_qc_config.m)."""
+"""Settings of 'qubo_a10' (block cfg["qubo_a10"]; port of kp_algo_qubo_a10_config.m)."""
 
 
-def kp_algo_qc_config() -> dict:
+def kp_algo_qubo_a10_config() -> dict:
     return {
         "tabu": {
             "restarts": 20,            # independent tabu searches from random starts

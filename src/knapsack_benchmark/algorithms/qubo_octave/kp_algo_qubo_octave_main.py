@@ -1,14 +1,14 @@
-"""0-1 knapsack -> QUBO -> multi-start tabu search -> decoded items (port of kp_algo_qubo_main.m).
+"""0-1 knapsack -> QUBO -> multi-start tabu search -> decoded items (port of kp_algo_qubo_octave_main.m).
 """
 from __future__ import annotations
 
 from .modules import qubo as q
 
 
-def kp_algo_qubo_main(v, w, C, acfg, seed, mark=None):
-    """kp_algo_qubo_main(v, w, C, acfg, seed, mark) -> (items, info).
+def kp_algo_qubo_octave_main(v, w, C, acfg, seed, mark=None):
+    """kp_algo_qubo_octave_main(v, w, C, acfg, seed, mark) -> (items, info).
 
-    acfg = cfg["qubo"]; seed = seed of the random tabu starts;
+    acfg = cfg["qubo_octave"]; seed = seed of the random tabu starts;
     mark = optional phase hook, called as mark("build"), mark("solve"), mark("decode")
     at the end of each phase. items are the decoded (and, if needed, repaired) 1-based
     items; info: penalty, variables, slack_bits, model_memory_bytes, energy, mode, the tabu

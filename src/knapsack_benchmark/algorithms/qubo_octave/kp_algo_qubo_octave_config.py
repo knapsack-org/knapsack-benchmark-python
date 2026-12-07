@@ -1,7 +1,7 @@
-"""Settings of 'qubo' (block cfg["qubo"]; port of kp_algo_qubo_config.m)."""
+"""Settings of 'qubo_octave' (block cfg["qubo_octave"]; port of kp_algo_qubo_octave_config.m)."""
 
 
-def kp_algo_qubo_config() -> dict:
+def kp_algo_qubo_octave_config() -> dict:
     return {
         "penalty": "auto",             # 'auto' = max(values) + 1, or a number
         "tabu": {

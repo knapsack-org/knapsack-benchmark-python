@@ -3,7 +3,7 @@ from __future__ import annotations
 from .modules import qubo as q
 
 
-def kp_algo_qc_main(v, w, C, acfg, seed, mark=None):
+def kp_algo_qubo_matlab_main(v, w, C, acfg, seed, mark=None):
     mark = mark or (lambda name: None)
     penalty = float(max(v)) + 1
     opts = dict(acfg["tabu"], seed=seed)
