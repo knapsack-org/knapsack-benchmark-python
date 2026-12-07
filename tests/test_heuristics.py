@@ -7,7 +7,7 @@ import importlib
 import numpy as np
 import pytest
 
-from knapsack_benchmark.algorithms.qubo.modules import qubo as q
+from knapsack_benchmark.algorithms.qubo_octave.modules import qubo as q
 from knapsack_benchmark.algorithms.ising.modules.ising import knapsack2ising
 from knapsack_benchmark.helpers.discover import output_schema
 

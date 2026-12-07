@@ -1,15 +1,17 @@
 # knapsack-benchmark-python
 
-Python version of [`knapsack-benchmark-matlab`](../knapsack-benchmark-matlab): the same benchmark of eleven 0-1 knapsack algorithms (`bnb`, `dp`, `fptas`, `ga`, `greedy`, `ilp`, `ising`, `qc`, `qubo`, `qubo_b`, `sa`; the table lists the exact ones and the QUBO family), on the same generated instances, with the same raw output (ADR 0014).
+Python version of [`knapsack-benchmark-matlab`](../knapsack-benchmark-matlab): the same benchmark of thirteen 0-1 knapsack algorithms (`bnb`, `dp`, `fptas`, `ga`, `greedy`, `ilp`, `ising`, `qaoa`, `qaoa_a10`, `qubo_a10`, `qubo_matlab`, `qubo_octave`, `sa`; the table lists the exact ones and the QUBO family), on the same generated instances, with the same raw output (ADR 0014).
 
 | Key | Algorithm | Type | Module |
 |---|---|---|---|
 | `bnb` | Branch and bound | exact | `algorithms/bnb/kp_algo_bnb_main.py`, depth-first, Dantzig (LP) bound, greedy start |
 | `dp` | Dynamic programming 0-1 | exact (reference optimum) | `algorithms/dp/kp_algo_dp_main.py`, NumPy row-by-row table, O(n·C) |
 | `ilp` | Integer linear programming | exact | `algorithms/ilp/kp_algo_ilp_main.py`, `scipy.optimize.milp` (HiGHS, same engine as MATLAB `intlinprog`); `ilp.time_limit_s` (default 60 s per solve): when reached, the best packing found, not proven optimal |
-| `qubo` | QUBO variant A + tabu search | heuristic | `algorithms/qubo/kp_algo_qubo_main.py` (module `modules/qubo.py`) |
-| `qubo_b` | QUBO variant B + tabu search | heuristic | `algorithms/qubo_b/`: same code as `qubo` (the MathWorks switch is MATLAB only) |
-| `qc` | QC: QUBO + tabu search | heuristic | `algorithms/qc/`: QUBO B code; `modules/qaoa.py` (simulated QAOA) and `modules/greedy.py`, with commented calls in `kp_algo_qc_main.py` |
+| `qubo_octave` | QUBO Octave (formerly `qubo`, variant A) + tabu search | heuristic | `algorithms/qubo_octave/kp_algo_qubo_octave_main.py` (module `modules/qubo.py`) |
+| `qubo_matlab` | QUBO MATLAB (formerly `qubo_b`) + tabu search | heuristic | `algorithms/qubo_matlab/`: same code as `qubo_octave` (the MathWorks switch is MATLAB only) |
+| `qubo_a10` | QUBO A10 (formerly `qc`) + tabu search | heuristic | `algorithms/qubo_a10/`: QUBO MATLAB code; `modules/qaoa.py` (simulated QAOA) and `modules/greedy.py` |
+| `qaoa` | QAOA (simulated) | heuristic | `algorithms/qaoa/`: QUBO → simulated QAOA (`modules/qaoa.py`) → decode. Instances above `max_qubits` (20) stop the run |
+| `qaoa_a10` | QAOA A10 (simulated) | heuristic | `algorithms/qaoa_a10/`: same as `qaoa`, QUBO built by `modules/knapsack2qubo_a10.py` (commented greedy call, `modules/greedy.py`) |
 
 The algorithms are found by scanning `algorithms/` (one package per algorithm, see [Adding an algorithm](#adding-an-algorithm)) and run in alphabetical order. Every algorithm is run on each instance and measured on **quality** (value, items, feasibility, gap to the optimum of the reference algorithm `dp`, proven optimality) and **execution cost** (wall time, CPU time, working memory, process memory, operations). Output: the raw results `raw.json` (and `instances.json`) in `./output/run-dd-mm-yy-hh-mm/`; the run file (`schema_version` 4: optimum, gaps, ratios, summary) is built from them by `knapsack-output` in [knapsack-server](https://github.com/knapsack-org/knapsack-server).
 
@@ -43,7 +45,7 @@ The settings files: `config.py` (master seed, `timing.trace_memory` for the trac
 
 From Python: `from knapsack_benchmark import run_benchmark; raw = run_benchmark(request, instances_file, out_dir)` (all optional; returns the raw dict, with `output_dir`).
 
-Tests (`tests/test_p01.py`: every discovered algorithm on P01 through its adapter, keys checked against its schema file; `--describe`; request, `--instances` and shard (global seeds) round trip; P01 = 309 for DP, B&B, ILP; MathWorks `knapsack2qubo` example; tabu searches; slack encoding. `tests/test_parity.py`: identical results to the Octave run; the slow test runs the CLI with `bnb`, `ilp`, `qc`, `qubo`, `qubo_b` on the 100 instances. `tests/test_qc.py`: correlation settings, `qubo_b` / `qc` = `qubo`, QC greedy and QAOA modules into a temporary folder):
+Tests (`tests/test_p01.py`: every discovered algorithm on P01 through its adapter, keys checked against its schema file; `--describe`; request, `--instances` and shard (global seeds) round trip; P01 = 309 for DP, B&B, ILP; MathWorks `knapsack2qubo` example; tabu searches; slack encoding. `tests/test_parity.py`: identical results to the Octave run; the slow test runs the CLI with `bnb`, `ilp`, `qubo_a10`, `qubo_matlab`, `qubo_octave` on the 100 instances. `tests/test_qubo_a10.py`: correlation settings, `qubo_matlab` / `qubo_a10` = `qubo_octave`, QUBO A10 greedy and QAOA modules, `qaoa` = `qaoa_a10` into a temporary folder):
 
 ```
 pytest                     # all (≈ 75 s)
@@ -74,9 +76,11 @@ knapsack-benchmark-python/
 │       ├── bnb/               kp_algo_bnb_{loader,main,config,output}.py: branch and bound
 │       ├── dp/                kp_algo_dp_*.py: dynamic programming 0-1 (reference)
 │       ├── ilp/               kp_algo_ilp_*.py: integer linear programming (scipy milp / HiGHS)
-│       ├── qc/                QC: QUBO B code + modules/qaoa.py (simulated QAOA), greedy.py, qubo.py (copy)
-│       ├── qubo_b/            QUBO variant B: copy of qubo/
-│       └── qubo/              QUBO variant A: kp_algo_qubo_*.py + modules/qubo.py: knapsack → QUBO, tabu searches, decode, slack encoding
+│       ├── qaoa/              QAOA: modules/qaoa.py (simulated QAOA), qubo.py (QUBO, solve, decode)
+│       ├── qaoa_a10/          QAOA A10: copy of qaoa/ + modules/knapsack2qubo_a10.py, greedy.py
+│       ├── qubo_a10/          QUBO A10 (was qc): QUBO MATLAB code + modules/qaoa.py, greedy.py, qubo.py (copy)
+│       ├── qubo_matlab/       QUBO MATLAB (was qubo_b): copy of qubo_octave/
+│       └── qubo_octave/       QUBO Octave (was qubo): kp_algo_qubo_octave_*.py + modules/qubo.py: knapsack → QUBO, tabu searches, decode, slack encoding
 ├── tests/test_p01.py, tests/test_parity.py
 └── output/                    run-dd-mm-yy-hh-mm/ folders (git-ignored)
 ```
@@ -106,7 +110,7 @@ Algorithms may import `helpers/` but never another algorithm's package: shared c
 | `kb_generate_instances.m`, `kb_lcg.m`, `kb_randi.m`, `kb_seed.m` | `instances/instances.py`, `helpers/rng.py` |
 | `algorithms/<id>/kp_algo_<id>_{loader,main,config,output}.m` | `algorithms/<id>/kp_algo_<id>_{loader,main,config,output}.py` (same names) |
 | `kp_algo_ilp_main.m` (glpk / intlinprog) | `kp_algo_ilp_main.py` (scipy `milp`, HiGHS) |
-| `qubo/modules/kb_*.m` (6 files) | `qubo/modules/qubo.py` |
+| `qubo_octave/modules/kb_*.m` (6 files) | `qubo_octave/modules/qubo.py` |
 | `whos` working memory | `nbytes` of the algorithm's arrays |
 | `memory()` process memory | `psutil` RSS (optional) |
 | `tic`/`toc`, `cputime` | `time.perf_counter`, `time.process_time` |

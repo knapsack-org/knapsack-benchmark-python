@@ -15,7 +15,7 @@
     "properties": {
       "id": {
         "enum": [
-          "qubo_b"
+          "qaoa"
         ]
       },
       "label": {
@@ -42,35 +42,41 @@
     "type": "object",
     "additionalProperties": false,
     "required": [
-      "tabu",
+      "qaoa",
       "repeats"
     ],
     "properties": {
-      "tabu": {
+      "qaoa": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "restarts",
-          "max_iter_factor",
-          "stall_factor",
-          "tenure_min"
+          "layers",
+          "shots",
+          "grid",
+          "refine",
+          "max_qubits"
         ],
         "properties": {
-          "restarts": {
+          "layers": {
             "type": "integer",
             "minimum": 1
           },
-          "max_iter_factor": {
-            "type": "number",
-            "minimum": 0
+          "shots": {
+            "type": "integer",
+            "minimum": 1
           },
-          "stall_factor": {
-            "type": "number",
-            "minimum": 0
+          "grid": {
+            "type": "integer",
+            "minimum": 1
           },
-          "tenure_min": {
+          "refine": {
             "type": "integer",
             "minimum": 0
+          },
+          "max_qubits": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26
           }
         }
       },

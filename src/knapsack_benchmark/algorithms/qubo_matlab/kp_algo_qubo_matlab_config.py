@@ -1,7 +1,7 @@
-"""Settings of 'qubo_b' (block cfg["qubo_b"]; port of kp_algo_qubo_b_config.m)."""
+"""Settings of 'qubo_matlab' (block cfg["qubo_matlab"]; port of kp_algo_qubo_matlab_config.m)."""
 
 
-def kp_algo_qubo_b_config() -> dict:
+def kp_algo_qubo_matlab_config() -> dict:
     return {
         "tabu": {
             "restarts": 20,            # independent tabu searches from random starts
